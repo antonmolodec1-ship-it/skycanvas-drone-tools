@@ -1,5 +1,7 @@
 # SkyCanvas Drone Tools
 
+[Live demo](https://antonmolodec1-ship-it.github.io/skycanvas-drone-tools/SkyCanvas-index.html)
+
 An early open-source prototype of practical calculators for aerial imaging, in Russian and English. It is designed for quick estimates rather than operational decisions.
 
 ## Getting started
