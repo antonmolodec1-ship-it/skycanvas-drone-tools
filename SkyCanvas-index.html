@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyCanvas Drone Tools</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#152839;background:#edf4f6;line-height:1.5}
+*{box-sizing:border-box} body{margin:0} header{background:#15394b;color:white;padding:2.5rem max(1rem,calc((100vw - 1120px)/2))}
+header h1{margin:.2rem 0;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.04em} header p{max-width:48rem;color:#d7e8eb}
+.top{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}.badge{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:#a8d9d4}
+button{font:inherit;cursor:pointer;border:1px solid #a7c6ca;border-radius:.5rem;padding:.4rem .8rem;background:white;color:#15394b} button[aria-pressed="true"]{background:#2d7773;color:white;border-color:#2d7773}
+main{max-width:1120px;margin:auto;padding:1.5rem 1rem 3rem}.notice{background:#fff8e8;border-left:4px solid #d99a31;padding:1rem;border-radius:.4rem;margin-bottom:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}.card{background:white;border:1px solid #d3e2e5;border-radius:1rem;padding:1.25rem;box-shadow:0 8px 24px #173d4c0d}
+h2{font-size:1.25rem;margin:0 0 .25rem}.card p{color:#526b77;font-size:.9rem;margin:.25rem 0 1rem}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+label{display:block;font-size:.82rem;font-weight:600;color:#36515e} input{display:block;width:100%;margin-top:.3rem;padding:.6rem;border:1px solid #adc8ce;border-radius:.45rem;font:inherit;color:#152839} input:focus,button:focus-visible{outline:3px solid #55aca4;outline-offset:2px}
+output{display:block;margin-top:1rem;padding:.85rem;border-radius:.6rem;background:#e8f6f3;color:#124a46;font-weight:700;min-height:3rem;white-space:pre-line} footer{color:#526b77;font-size:.85rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="badge">SKYCANVAS / OPEN SOURCE</div><h1>Drone Tools</h1></div><div role="group" aria-label="Language"><button type="button" id="ru" aria-pressed="true">Русский</button> <button type="button" id="en" aria-pressed="false">English</button></div></div><p data-i18n="intro"></p></header>
+<main><div class="notice" data-i18n="notice"></div><div class="grid">
+<section class="card"><h2 data-i18n="flight"></h2><p data-i18n="flightHelp"></p><div class="fields">
+<label><span data-i18n="minutes"></span><input id="minutes" type="number" min="0.1" step="any" value="30"></label>
+<label><span data-i18n="reserve"></span><input id="reserve" type="number" min="0" max="99" step="any" value="25"></label>
+<label><span data-i18n="batteries"></span><input id="batteries" type="number" min="1" step="1" value="3"></label>
+<label><span data-i18n="swap"></span><input id="swap" type="number" min="0" step="any" value="5"></label></div><output id="flightOut" aria-live="polite"></output></section>
+<section class="card"><h2 data-i18n="area"></h2><p data-i18n="areaHelp"></p><div class="fields">
+<label><span data-i18n="length"></span><input id="length" type="number" min="0.1" step="any" value="500"></label>
+<label><span data-i18n="width"></span><input id="width" type="number" min="0.1" step="any" value="300"></label></div><output id="areaOut" aria-live="polite"></output></section>
+<section class="card"><h2 data-i18n="price"></h2><p data-i18n="priceHelp"></p><div class="fields">
+<label><span data-i18n="hours"></span><input id="hours" type="number" min="0" step="any" value="2"></label>
+<label><span data-i18n="rate"></span><input id="rate" type="number" min="0" step="any" value="10000"></label>
+<label><span data-i18n="editHours"></span><input id="editHours" type="number" min="0" step="any" value="3"></label>
+<label><span data-i18n="editRate"></span><input id="editRate" type="number" min="0" step="any" value="5000"></label>
+<label><span data-i18n="expenses"></span><input id="expenses" type="number" min="0" step="any" value="5000"></label></div><output id="priceOut" aria-live="polite"></output></section>
+<section class="card"><h2 data-i18n="storage"></h2><p data-i18n="storageHelp"></p><div class="fields">
+<label><span data-i18n="bitrate"></span><input id="bitrate" type="number" min="0.1" step="any" value="100"></label>
+<label><span data-i18n="duration"></span><input id="duration" type="number" min="0.1" step="any" value="60"></label></div><output id="storageOut" aria-live="polite"></output></section>
+<section class="card"><h2 data-i18n="nd"></h2><p data-i18n="ndHelp"></p><div class="fields">
+<label><span data-i18n="measured"></span><input id="measured" type="number" min="1" step="any" value="1000"></label>
+<label><span data-i18n="target"></span><input id="target" type="number" min="1" step="any" value="50"></label></div><output id="ndOut" aria-live="polite"></output></section>
+</div><footer data-i18n="footer"></footer></main>
+<script>
+const dict = {
+ru: {
+intro:"Бесплатные инструменты для планирования аэросъёмки. Данные остаются в браузере.",
+notice:"Это ориентировочные расчёты, не замена предполётной проверке. Учитывайте ветер, погоду, рельеф, правила и характеристики своей техники.",
+flight:"Время полёта",flightHelp:"План по аккумуляторам и запасу. Реальное время зависит от условий.",
+minutes:"Время на одной батарее, мин",reserve:"Запас, %",batteries:"Количество батарей",swap:"Замена батареи, мин",
+area:"Площадь съёмки",areaHelp:"Площадь прямоугольного участка; перекрытие и маршрут не учитываются.",length:"Длина, м",width:"Ширина, м",
+price:"Стоимость съёмки",priceHelp:"Сумма работы и расходов в выбранной вами валюте; налоги не учтены.",
+hours:"Съёмка, ч",rate:"Ставка съёмки / ч",editHours:"Монтаж, ч",editRate:"Ставка монтажа / ч",expenses:"Прочие расходы",
+storage:"Объём видео",storageHelp:"Оценка для постоянного битрейта, без учёта аудио и накладных расходов.",bitrate:"Битрейт, Мбит/с",duration:"Длительность, мин",
+nd:"ND-фильтр",ndHelp:"Укажите знаменатели выдержки без фильтра и желаемой выдержки при тех же ISO и диафрагме.",measured:"Без фильтра: 1 /",target:"Желаемая: 1 /",
+footer:"SkyCanvas Drone Tools • Работает локально, без отправки данных.",
+invalid:"Проверьте значения в полях.",usable:"На батарею",totalFlight:"Всего в воздухе",session:"С заменой",min:"мин",areaResult:"Площадь",priceResult:"Итого",gb:"ГБ",storageResult:"Оценка объёма",stops:"ступеней",filter:"Ориентир",noFilter:"ND не требуется для выбранной цели."
+},
+en: {
+intro:"Free tools for aerial imaging planning. Your inputs stay in your browser.",
+notice:"Estimates only, not a substitute for a preflight check. Consider wind, weather, terrain, rules and your aircraft's specifications.",
+flight:"Flight time",flightHelp:"Plan with a reserve and battery swaps. Actual flight time varies with conditions.",
+minutes:"Minutes per battery",reserve:"Reserve, %",batteries:"Number of batteries",swap:"Battery swap, min",
+area:"Survey area",areaHelp:"Area of a rectangle; overlap and flight path are not included.",length:"Length, m",width:"Width, m",
+price:"Shoot estimate",priceHelp:"Work plus expenses in your chosen currency; taxes are not included.",hours:"Shooting, h",rate:"Shooting rate / h",editHours:"Editing, h",editRate:"Editing rate / h",expenses:"Other expenses",
+storage:"Video storage",storageHelp:"Constant-bitrate estimate, excluding audio and overhead.",bitrate:"Bitrate, Mbps",duration:"Duration, min",
+nd:"ND filter",ndHelp:"Enter the shutter denominators without a filter and for the target, at the same ISO and aperture.",measured:"Without filter: 1 /",target:"Target: 1 /",
+footer:"SkyCanvas Drone Tools • Runs locally without sending data.",
+invalid:"Check the values in the fields.",usable:"Per battery",totalFlight:"Total in air",session:"Including swaps",min:"min",areaResult:"Area",priceResult:"Total",gb:"GB",storageResult:"Estimated size",stops:"stops",filter:"Approximate filter",noFilter:"No ND needed for this target."
+}
+};
+let lang = "ru";
+const $ = id => document.getElementById(id);
+function value(id) {
+  const el = $(id), n = Number(el.value);
+  return el.value !== "" && el.checkValidity() && Number.isFinite(n) && n <= 1e9 ? n : NaN;
+}
+function format(n) { return new Intl.NumberFormat(lang, {maximumFractionDigits:2}).format(n); }
+function result(ids, out, formula) {
+  const values = ids.map(value);
+  $(out).textContent = values.every(Number.isFinite) ? formula(...values) : dict[lang].invalid;
+}
+function calculate() {
+  const t = dict[lang];
+  result(["minutes","reserve","batteries","swap"], "flightOut", (m,r,b,s) => {
+    const one = m * (1-r/100), total = one*b;
+    return `${t.usable}: ${format(one)} ${t.min}\n${t.totalFlight}: ${format(total)} ${t.min}\n${t.session}: ${format(total+(b-1)*s)} ${t.min}`;
+  });
+  result(["length","width"], "areaOut", (a,b) => `${t.areaResult}: ${format(a*b)} m² = ${format(a*b/10000)} ha = ${format(a*b/1000000)} km²`);
+  result(["hours","rate","editHours","editRate","expenses"], "priceOut", (h,r,e,er,x) => `${t.priceResult}: ${format(h*r+e*er+x)}`);
+  result(["bitrate","duration"], "storageOut", (b,d) => `${t.storageResult}: ${format(b*d*60/8000)} ${t.gb}`);
+  result(["measured","target"], "ndOut", (m,target) => m <= target ? t.noFilter : `${format(Math.log2(m/target))} ${t.stops}\n${t.filter}: ND${format(2**Math.ceil(Math.log2(m/target)))}`);
+}
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = next;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = dict[next][el.dataset.i18n]; });
+  ["ru","en"].forEach(id => $(id).setAttribute("aria-pressed", String(id === next)));
+  calculate();
+}
+$("ru").addEventListener("click", () => setLang("ru"));
+$("en").addEventListener("click", () => setLang("en"));
+document.querySelectorAll("input").forEach(el => el.addEventListener("input", calculate));
+setLang("ru");
+</script>
+</body>
+</html>
